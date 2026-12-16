@@ -1,4 +1,4 @@
-from formes import boite, exporter_obj
+from formes import boite, cylindre, exporter_obj
 
 
 def test_boite_volume_et_sommets():
@@ -24,8 +24,19 @@ def test_dimensions_invalides_refusees():
     raise AssertionError("une dimension nulle a été acceptée")
 
 
+def test_cylindre():
+    sommets, faces, volume = cylindre(10, 20, cotes=24)
+    assert len(sommets) == 48
+    assert len(faces) == 26
+    assert 6200 < volume < 6350
+    obj = exporter_obj(sommets, faces, "pot")
+    assert obj.count("\nf ") == 26
+    print(f"Cylindre r=10 h=20 : volume {volume:.0f} mm3, export OBJ prêt.")
+
+
 if __name__ == "__main__":
     test_boite_volume_et_sommets()
     test_export_obj_lisible()
     test_dimensions_invalides_refusees()
-    print("Tous les tests passent (3/3).")
+    test_cylindre()
+    print("Tous les tests passent (4/4).")
