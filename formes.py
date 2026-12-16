@@ -20,3 +20,28 @@ def exporter_obj(sommets, faces, nom="objet"):
     lignes += [f"v {x} {y} {z}" for x, y, z in sommets]
     lignes += ["f " + " ".join(str(i + 1) for i in face) for face in faces]
     return "\n".join(lignes) + "\n"
+
+
+import math
+
+
+def cylindre(rayon, hauteur, cotes=24):
+    """Cylindre approché par un prisme : (sommets, faces, volume approché)."""
+    if rayon <= 0 or hauteur <= 0:
+        raise ValueError("rayon et hauteur doivent être positifs")
+    if cotes < 3:
+        raise ValueError("il faut au moins 3 côtés")
+    sommets = []
+    for z in (0, hauteur):
+        for i in range(cotes):
+            a = 2 * math.pi * i / cotes
+            sommets.append((round(rayon * math.cos(a), 6),
+                            round(rayon * math.sin(a), 6), z))
+    faces = []
+    for i in range(cotes):
+        j = (i + 1) % cotes
+        faces.append((i, j, cotes + j, cotes + i))
+    faces.append(tuple(range(cotes - 1, -1, -1)))
+    faces.append(tuple(range(cotes, 2 * cotes)))
+    volume = math.pi * rayon ** 2 * hauteur
+    return sommets, faces, volume
